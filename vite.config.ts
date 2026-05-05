@@ -17,7 +17,7 @@ export default defineConfig(async () => {
         '/api': {
           target: 'https://api.frankfurter.app',
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
+          rewrite: (path: string) => path.replace(/^\/api/, ''),
         },
       },
     },
