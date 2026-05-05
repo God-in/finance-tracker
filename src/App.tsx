@@ -62,7 +62,8 @@ function App() {
   const fetchLiveRate = async () => {
     try {
       setRateStatus('loading')
-      const response = await fetch('/api/latest?from=EUR&to=INR')
+      // Using exchangerate-api.com free tier - CORS enabled
+      const response = await fetch('https://api.exchangerate-api.com/v4/latest/EUR')
       if (!response.ok) throw new Error('Failed to fetch live exchange rate')
       const data = await response.json()
       const liveRate = Number(data?.rates?.INR)
@@ -91,6 +92,16 @@ function App() {
   const addEntry = (payload: Omit<Entry, 'id'>) => {
     if (!payload.title.trim() || !Number.isFinite(payload.amount) || payload.amount <= 0) return
     setEntries((prev) => [...prev, { ...payload, id: uid() }])
+  }
+
+  const deleteEntry = (id: string) => {
+    setEntries((prev) => prev.filter((e) => e.id !== id))
+  }
+
+  const deleteAllEntries = () => {
+    if (window.confirm('Are you sure you want to delete ALL entries? This cannot be undone.')) {
+      setEntries([])
+    }
   }
 
   const totals = useMemo(() => {
@@ -212,6 +223,17 @@ function App() {
               </div>
               <p className="mt-2 text-xs text-slate-500">Last updated: {lastUpdated ?? 'Not fetched yet'}</p>
               <p className="mt-3 text-sm text-slate-400">Used for automatic conversions across income, expenses, and EMI totals.</p>
+              
+              <div className="mt-6 border-t border-slate-700 pt-6">
+                <h3 className="mb-3 text-sm font-semibold text-red-400">Danger Zone</h3>
+                <button
+                  onClick={deleteAllEntries}
+                  className="w-full rounded-lg bg-red-600 px-3 py-2 text-sm font-medium hover:bg-red-500"
+                >
+                  Delete All Entries (Reset)
+                </button>
+                <p className="mt-2 text-xs text-slate-500">Clear all income, expenses, and EMI data. Use this at the end of the month. This action cannot be undone.</p>
+              </div>
             </div>
 
             <div className="rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -471,7 +493,16 @@ function App() {
                       <div key={e.id} className="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-sm">
                         <div className="flex items-center justify-between">
                           <p className="font-medium">{e.title}</p>
-                          <span className="rounded bg-slate-700 px-2 py-0.5 text-xs uppercase">{e.type}</span>
+                          <div className="flex items-center gap-2">
+                            <span className="rounded bg-slate-700 px-2 py-0.5 text-xs uppercase">{e.type}</span>
+                            <button
+                              onClick={() => deleteEntry(e.id)}
+                              className="rounded bg-red-600 p-1 hover:bg-red-500 transition"
+                              title="Delete entry"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
                         </div>
                         <p className="mt-1 text-slate-300">{format(e.amount, e.currency)}</p>
                       </div>
